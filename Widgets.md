@@ -12,6 +12,34 @@ interactive or updated.
 | Inputs | `button`, `toggle`, `checkbox`, `select`, `radio`, `radio_toggle`, `text_input`, `number_input`, `form` |
 | Media | `log`, `video_hls`, `mic_button` |
 
+## v4 Capability Model
+
+v4 expands widgets in place. It does not introduce replacement widget types.
+
+- Pass `options=` to enable typed capabilities. Choice widgets use `settings=` because
+  their existing `options` argument already contains the available choices.
+- Calls that omit `options=` or `settings=` retain their v3 payload and behavior.
+- `disabled=`, `visible=`, and `zone=` are consistently available across the DSL.
+- Interactive display state is browser-local by default and survives page navigation
+  and manifest refreshes. Use `InteractionOptions(mode="server")` when Python needs the
+  typed state during the action rerun.
+
+| Widget calls | v4 capabilities |
+|---|---|
+| `text`, `markdown`, `header` | Semantics, wrapping, copy, safe links, subtitles, anchors, actions |
+| `metric`, `alert`, `progress`, `gauge` | Secondary values, trends, formatting, dismiss/actions, segments, ticks, thresholds |
+| `button`, `toggle`, `checkbox` | Payloads, confirmation, debounce, busy and explicit state labels |
+| `select`, `radio`, `radio_toggle` | Search, multi-select, placeholders, groups, descriptions, disabled choices |
+| `text_input`, `number_input`, `form` | Multiline/types, validation, commit policy, adornments, layouts, reset/cancel, coercion |
+| `table` | Typed cells, sorting, filters, pagination, selection, child rows, sticky header |
+| `chart`, `sparkline`, `candlestick`, `renko` | Axes, legends, tooltips, references, zoom, volume, precision, state |
+| `shader` | Pause, frame limit, reduced-motion policy, fallback |
+| `log`, `video_hls`, `mic_button` | Search/levels/toolbars, playback controls/state, device/MIME/VAD/upload limits |
+| LCARS containers | Density, overflow, collapse, local/server state |
+
+All option, row/cell, formatting, and state classes are exported directly from
+`lcars_ui`.
+
 ## Primitive Widgets
 
 ### Text
@@ -116,6 +144,8 @@ Choose a value inside `min` and `max`; gauges do not clamp automatically.
 
 ### Table
 
+The original static table call remains valid:
+
 ```python
 rows = [
     {"System": "Warp Core", "State": "Nominal", "Load": "87%"},
@@ -127,6 +157,73 @@ lcars.table(rows, title="System Matrix", id="system-matrix")
 
 For `list[dict]`, headers come from the first row. Missing keys in later rows render as
 empty cells. Extra keys in later rows are ignored unless they appear in the first row.
+
+Enhanced tables use typed raw values for correct number/date sorting while keeping
+display text, links, actions, and status separate:
+
+```python
+rows = [
+    lcars.TableRow(
+        id="repo-a",
+        cells=[
+            lcars.TableCell(
+                value="org/repo-a",
+                link=lcars.LinkSpec(href="https://huggingface.co/org/repo-a"),
+            ),
+            4_200_000,
+            91,
+        ],
+        children=[
+            lcars.TableRow(
+                id="repo-a-files",
+                cells=["model.safetensors", 4_100_000, None],
+            ),
+        ],
+    ),
+]
+
+state = lcars.table(
+    rows,
+    title="Search Results",
+    id="results",
+    options=lcars.TableOptions(
+        columns=[
+            lcars.TableColumn(
+                key="repo",
+                label="Repository",
+                sortable=True,
+                filter="text",
+            ),
+            lcars.TableColumn(
+                key="size",
+                label="Size",
+                value_type="number",
+                sortable=True,
+                align="end",
+                value_format=lcars.ValueFormat(compact=True, suffix="B"),
+            ),
+            lcars.TableColumn(
+                key="fit",
+                label="Fit",
+                value_type="number",
+                sortable=True,
+            ),
+        ],
+        expandable=True,
+        sticky_header=True,
+        pagination=lcars.TablePagination(page_size=25),
+        selection=lcars.TableSelection(mode="multiple"),
+        interaction=lcars.InteractionOptions(mode="server"),
+    ),
+)
+
+if state and state.last_event == "sort":
+    lcars.notify(f"Sort changed: {state.sort}")
+```
+
+Expanded children render as sibling rows inside the same semantic table. Selection,
+expansion, filters, and pagination are independently controlled and exposed through
+`TableState` in server mode.
 
 ### Candlestick Chart (v3)
 

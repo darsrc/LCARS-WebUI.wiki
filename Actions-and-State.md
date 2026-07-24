@@ -52,6 +52,41 @@ if dispatch_clicked:
     )
 ```
 
+## Local and Server-Controlled Display State
+
+Enhanced display interactions are browser-local by default. Sort, filter, paging,
+selection, row expansion, alert dismissal, and panel collapse state survive navigation
+and manifest refreshes within the browser session without rerunning Python.
+
+Set `InteractionOptions(mode="server")` when application code needs that state:
+
+```python
+server = lcars.InteractionOptions(mode="server")
+
+alert_state = lcars.alert(
+    "Diagnostic complete",
+    level="success",
+    id="diagnostic-alert",
+    options=lcars.AlertOptions(dismissible=True, interaction=server),
+)
+
+with lcars.data_panel(
+    "Diagnostics",
+    id="diagnostics",
+    options=lcars.ContainerOptions(collapsible=True, interaction=server),
+) as panel:
+    lcars.text("All channels nominal")
+
+if alert_state and alert_state.dismissed:
+    lcars.append_log("audit", "Alert dismissed")
+if panel.state.collapsed:
+    lcars.append_log("audit", "Diagnostics collapsed")
+```
+
+Tables return `TableState`; line and financial charts return `ChartState`; logs and
+videos return `LogState` and `VideoState`. A state object is returned only when server
+interaction is enabled, preserving existing return behavior for legacy calls.
+
 ## Updating Widgets
 
 Give the target widget an id:

@@ -4,6 +4,10 @@ LCARS-WebUI is a Python library for building live, browser-rendered LCARS dashbo
 You write Python; the library generates a manifest, FastAPI serves it, and the bundled
 React frontend renders authentic Star Trek LCARS geometry in the browser.
 
+**Current stable release: v4.0.0.** Every existing widget now has typed, opt-in
+capabilities while calls that omit `options=` or `settings=` retain their v3 behavior
+and wire payload.
+
 ![LCARS kitchen sink overview](images/kitchen-sink-overview.png)
 
 ## Documentation Map

@@ -11,6 +11,14 @@ This page gets LCARS-WebUI installed and running. After this, continue with
 
 ## Install from Source
 
+Install the v4.0.0 release wheel:
+
+```bash
+pip install https://github.com/darsrc/LCARS-WebUI/releases/download/v4.0.0/lcars_ui-4.0.0-py3-none-any.whl
+```
+
+Or install an editable checkout for development:
+
 ```bash
 git clone https://github.com/darsrc/LCARS-WebUI.git
 cd LCARS-WebUI/lcars-ui
@@ -104,6 +112,13 @@ LCARS_PORT=8126 LCARS_OPEN_BROWSER=0 PYTHONPATH=src python examples/kitchen_sink
 
 The kitchen sink demonstrates the full supported widget set and the screenshots used in
 this wiki.
+
+Run the v4 capability showcase for sortable tables, typed cells, validation, enhanced
+charts, richer media controls, and local/server interaction state:
+
+```bash
+LCARS_PORT=8010 LCARS_OPEN_BROWSER=0 PYTHONPATH=src python examples/widget_capabilities/app.py
+```
 
 ## Next
 

@@ -73,12 +73,12 @@ Zones: `primary`, `side`, `readout`, `dock`, `rail`, `full`.
 ## Primitive Widgets
 
 ```python
-lcars.header(text_value, size="h2", color=None, id=None)
-lcars.text(content, size="body", color=None, id=None)
-lcars.markdown(content, color=None, id=None)
-lcars.metric(label, value, status="ok", color=None, id=None)
-lcars.alert(message, level="yellow", blink=False, id=None)
-lcars.progress(label, value, color=None, show_label=True, id=None)
+lcars.header(text_value, size="h2", color=None, id=None, options=None)
+lcars.text(content, size="body", color=None, id=None, options=None)
+lcars.markdown(content, color=None, id=None, options=None)
+lcars.metric(label, value, status="ok", color=None, id=None, options=None)
+lcars.alert(message, level="yellow", blink=False, id=None, options=None)
+lcars.progress(label, value, color=None, show_label=True, id=None, options=None)
 ```
 
 Values:
@@ -91,13 +91,13 @@ Values:
 ## Data Widgets
 
 ```python
-lcars.chart(data, title=None, color=None, id=None)
-lcars.sparkline(data, title=None, id=None)
-lcars.candlestick(data, *, title=None, markers=None, up_color=None, down_color=None, color=None, id=None)
-lcars.renko(data, brick_size, *, title=None, markers=None, up_color=None, down_color=None, color=None, id=None)
-lcars.shader(fragment_shader, *, title=None, uniforms=None, aspect_ratio=None, color=None, id=None)
-lcars.gauge(label, value, min=0.0, max=100.0, unit=None, color=None, warn_threshold=None, crit_threshold=None, id=None)
-lcars.table(data, title=None, id=None)
+lcars.chart(data, title=None, color=None, id=None, options=None)
+lcars.sparkline(data, title=None, id=None, options=None)
+lcars.candlestick(data, *, title=None, markers=None, up_color=None, down_color=None, color=None, id=None, options=None)
+lcars.renko(data, brick_size, *, title=None, markers=None, up_color=None, down_color=None, color=None, id=None, options=None)
+lcars.shader(fragment_shader, *, title=None, uniforms=None, aspect_ratio=None, color=None, id=None, options=None)
+lcars.gauge(label, value, min=0.0, max=100.0, unit=None, color=None, warn_threshold=None, crit_threshold=None, id=None, options=None)
+lcars.table(data, title=None, id=None, options=None)
 ```
 
 `chart`/`sparkline` data: numeric list, dictionary of named numeric lists, pandas `DataFrame`, or pandas `Series`.
@@ -113,16 +113,16 @@ Table data: list of dictionaries, list of lists or tuples, flat list, or pandas 
 ## Input Widgets
 
 ```python
-clicked = lcars.button(label, color=None, id=None)
-checked = lcars.toggle(label, value=False, color=None, id=None)
-checked = lcars.checkbox(label, value=False, color=None, id=None)
-choice = lcars.select(label, options, value=None, color=None, id=None)
-choice = lcars.radio(label, options, value=None, color=None, id=None)
-choice = lcars.radio_toggle(label, options, value=None, color=None, id=None)
-text = lcars.text_input(label, placeholder="", password=False, id=None)
-number = lcars.number_input(label, value=0.0, min=None, max=None, step=1.0, placeholder=None, id=None)
+clicked = lcars.button(label, color=None, id=None, options=None)
+checked = lcars.toggle(label, value=False, color=None, id=None, options=None)
+checked = lcars.checkbox(label, value=False, color=None, id=None, options=None)
+choice = lcars.select(label, options, value=None, color=None, id=None, settings=None)
+choice = lcars.radio(label, options, value=None, color=None, id=None, settings=None)
+choice = lcars.radio_toggle(label, options, value=None, color=None, id=None, settings=None)
+text = lcars.text_input(label, placeholder="", password=False, id=None, options=None)
+number = lcars.number_input(label, value=0.0, min=None, max=None, step=1.0, placeholder=None, id=None, options=None)
 
-with lcars.form(label, action_id, submit_label="Submit", color=None, id=None): ...
+with lcars.form(label, action_id, submit_label="Submit", color=None, id=None, options=None): ...
 ```
 
 Input widgets are meant to be assigned:
@@ -135,16 +135,38 @@ if execute_clicked:
     lcars.append_log("ops-log", f"mode={mode}")
 ```
 
-Display widgets return `None`; use ids and `lcars.update(...)` when you need to change
-them later.
+Display widgets keep their legacy return behavior unless server interaction is enabled.
+Enhanced tables, charts, financial charts, logs, videos, dismissible alerts, and
+containers expose typed state when configured with
+`InteractionOptions(mode="server")`.
 
 ## Media
 
 ```python
-lcars.log(stream_id, max_lines=1000, title=None, auto_scroll=True, id=None)
-lcars.video_hls(src, title=None, autoplay=False, muted=False, color=None, id=None)
-lcars.mic_button(action_id, title=None, upload_url="/lcars/upload/audio", timeout_ms=5000, continuous=False, silence_ms=900, color=None, id=None)
+lcars.log(stream_id, max_lines=1000, title=None, auto_scroll=True, id=None, options=None)
+lcars.video_hls(src, title=None, autoplay=False, muted=False, color=None, id=None, options=None)
+lcars.mic_button(action_id, title=None, upload_url="/lcars/upload/audio", timeout_ms=5000, continuous=False, silence_ms=900, color=None, id=None, options=None)
 ```
+
+## v4 Option and State Types
+
+Common: `InteractionOptions`, `WidgetFeedback`, `LinkSpec`, `ActionSpec`,
+`ValueFormat`.
+
+Primitive/data: `TextOptions`, `MarkdownOptions`, `HeaderOptions`,
+`MetricOptions`, `AlertOptions`, `AlertState`, `MeterOptions`, `TableOptions`,
+`TableColumn`, `TableCell`, `TableRow`, `TableSort`, `TableFilter`,
+`TablePagination`, `TableSelection`, `TableState`, `AxisOptions`,
+`ReferenceLine`, `ChartOptions`, `ChartState`, `SparklineOptions`,
+`FinancialChartOptions`, `ShaderOptions`.
+
+Input/media/container: `ButtonOptions`, `ToggleOptions`, `ChoiceOptions`,
+`SelectOption`, `ValidationOptions`, `TextInputOptions`, `NumberInputOptions`,
+`FormOptions`, `LogOptions`, `LogState`, `VideoOptions`, `VideoState`,
+`MicOptions`, `MicResult`, `ContainerOptions`, `ContainerState`.
+
+All widgets also accept `disabled=`, `visible=`, and `zone=`. Choice widgets use
+`settings=` for capabilities; every other widget uses `options=`.
 
 ## Effects
 
