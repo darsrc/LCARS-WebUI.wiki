@@ -52,41 +52,6 @@ if dispatch_clicked:
     )
 ```
 
-## Local and Server-Controlled Display State
-
-Enhanced display interactions are browser-local by default. Sort, filter, paging,
-selection, row expansion, alert dismissal, and panel collapse state survive navigation
-and manifest refreshes within the browser session without rerunning Python.
-
-Set `InteractionOptions(mode="server")` when application code needs that state:
-
-```python
-server = lcars.InteractionOptions(mode="server")
-
-alert_state = lcars.alert(
-    "Diagnostic complete",
-    level="success",
-    id="diagnostic-alert",
-    options=lcars.AlertOptions(dismissible=True, interaction=server),
-)
-
-with lcars.data_panel(
-    "Diagnostics",
-    id="diagnostics",
-    options=lcars.ContainerOptions(collapsible=True, interaction=server),
-) as panel:
-    lcars.text("All channels nominal")
-
-if alert_state and alert_state.dismissed:
-    lcars.append_log("audit", "Alert dismissed")
-if panel.state.collapsed:
-    lcars.append_log("audit", "Diagnostics collapsed")
-```
-
-Tables return `TableState`; line and financial charts return `ChartState`; logs and
-videos return `LogState` and `VideoState`. A state object is returned only when server
-interaction is enabled, preserving existing return behavior for legacy calls.
-
 ## Updating Widgets
 
 Give the target widget an id:
@@ -102,6 +67,47 @@ if recharge_clicked:
 
 `update` patches an existing widget. It does not create widgets. Updating a missing id has
 no visible browser effect.
+
+## Enhanced Table State and Events (v4)
+
+The enhanced table separates **where data operations run** from **whether state changes
+are reported to Python**:
+
+| Option | Effect |
+| --- | --- |
+| `data_mode="client"` (default) | LCARS sorts, filters and paginates locally. |
+| `data_mode="server"` | Those operations are manual; Python supplies pre-processed rows. |
+| `emit_state_changes=True` | Emit a typed action on every state change (works with either data mode). |
+| `interaction=InteractionOptions(mode="server")` | Legacy shorthand for `data_mode="server"` + `emit_state_changes=True`. |
+
+When events are emitted, `lcars.table(...)` returns the current `TableState` during the
+action rerun (it returns `None` for a pure-local table). The emitted action value is:
+
+```python
+{"kind": "selection" | "expansion" | "sort" | "filter" | "page", "state": { ...TableState... }}
+```
+
+```python
+state = lcars.table(rows, id="repos", options=lcars.TableOptions(
+    data_mode="client", emit_state_changes=True,
+    selection=lcars.TableSelection(mode="single"),
+    interaction=lcars.InteractionOptions(action_id="repos"),
+))
+if state is not None and state.last_event == "expansion":
+    for repo_id in state.expanded_ids:
+        ...  # fetch child files, then push loading -> expanded_content via a rebuild
+```
+
+**Reconciliation semantics.** The renderer treats the manifest as authoritative:
+
+- Changing `selection.selected_ids`, `expanded_ids`, `sort`, `filters` or `pagination`
+  in a later manifest **programmatically** selects/expands/sorts the table.
+- A plain data refresh that leaves those options unchanged **preserves** the reader's
+  in-progress selection, expansion and sort.
+- Row ids that disappear from the dataset are **pruned** from selection and expansion;
+  swapping datasets never retains state for rows that no longer exist.
+- Selection is keyed by stable `TableRow.id`, never by visual row index, so highlighting
+  survives sorting, filtering, pagination and page navigation.
 
 Common fields:
 
@@ -126,11 +132,35 @@ The stream id is `ops-log`; the widget id is `ops-log-widget`.
 ## Notifications
 
 ```python
-lcars.notify("Command acknowledgement recorded.")
-lcars.notify("Audio processing failed", level="error")
+lcars.notify("Command acknowledgement recorded.", level="success")
+lcars.notify(
+    "Audio processing failed",
+    level="error",
+    title="Voice Input",
+    duration_ms=8000,
+    dismissible=True,
+    movable=True,
+)
 ```
 
-Valid levels: `info`, `error`.
+Valid levels: `info`, `success`, `warning`, `error`. Notifications appear in a movable,
+dockable browser stack. `duration_ms=None` uses the renderer default.
+
+## Manual Hints
+
+Declare the hint during BUILD, then open and close it as an effect:
+
+```python
+lcars.button("Inspect", id="inspect")
+with lcars.hint("inspect", trigger="manual", title="Telemetry"):
+    lcars.metric("Core", "87%", status="ok")
+
+if lcars.button("Show Briefing", id="show-briefing"):
+    lcars.show_hint("inspect")
+
+if lcars.button("Hide Briefing", id="hide-briefing"):
+    lcars.hide_hint("inspect")
+```
 
 ## Alert Condition
 
@@ -179,6 +209,48 @@ threshold = lcars.number_input("Threshold", value=5, min=0, max=10, id="threshol
 if lcars.button("Commit", color="orange", id="commit"):
     lcars.append_log("ops-log", f"{operator=} {threshold=}")
 ```
+
+## File Upload Actions
+
+`file_upload()` returns files only during the rerun caused by its completed upload:
+
+```python
+files = lcars.file_upload(
+    "Data Files",
+    accept=[".json", "application/json"],
+    max_files=4,
+    max_bytes=10_000_000,
+    id="data-files",
+)
+
+for uploaded in files:
+    ingest(uploaded.name, uploaded.read())
+    lcars.append_log("ops-log", f"received {uploaded.name} ({uploaded.size} bytes)")
+```
+
+The built-in endpoint keeps bytes only long enough to dispatch this action. Persist them
+inside the handler if the application needs them later. The real-time protocol receives
+metadata, not file bytes.
+
+## The Web Actions
+
+Three v4.5 instruments return action state directly:
+
+```python
+clicked = lcars.frontier(frontier_data, layer_filter=["JUSTIFICATION"])
+escalate = lcars.tri_state(result_data, on_escalate="EXACT")
+chosen = lcars.commitment_selector(commitment_data)
+
+if clicked:
+    navigate_to(clicked)
+if escalate:
+    run_exact_query()
+if chosen:
+    reload_under(chosen)
+```
+
+Returned neighbor and commitment IDs are validated against the data supplied to the
+widget. See [The Web](The-Web) for the semantic state rules.
 
 ## Live Streaming (WebSocket Push)
 
