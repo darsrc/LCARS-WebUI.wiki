@@ -71,14 +71,14 @@ The LCARS-native containers: `data_panel`, `control_panel`, `box`, `sweep`.
 
 ![Diagnostic container](images/diagnostic-container.png)
 
-## The Web knowledge instruments
+## Knowledge-graph instruments
 
-The dedicated example preserves semantic distinctions from The Web v0.3/v0.3.1 across
-all eight instruments.
+The dedicated example preserves the semantic distinctions carried by versioned
+knowledge-graph payloads across all eight instruments.
 
 | Evidence: support, frontier, assertion, anchor | Limits: tri-state, constraints, gaps, commitments |
 | --- | --- |
-| ![The Web evidence instruments](images/the-web-evidence.png) | ![The Web limits instruments](images/the-web-limits.png) |
+| ![Knowledge evidence instruments](images/knowledge-evidence.png) | ![Knowledge constraint instruments](images/knowledge-limits.png) |
 
 ## Typed v4 capabilities
 
@@ -101,6 +101,16 @@ initial manifest.
 | --- | --- |
 | ![Managed Three.js scene](images/three-scene.png) | ![Editable typed node canvas](images/node-canvas.png) |
 
+### Layered graph reader
+
+The version-2 reader draws four caller-defined edge treatments, including parallel,
+reciprocal, and nested self-loop routing. The second capture hides one layer and
+emphasizes another; the underlying graph document is unchanged.
+
+| All declared layers | Reader-local filter and emphasis |
+| --- | --- |
+| ![Layered node canvas with distinct patterns, labels, legend, and routes](images/layered-node-canvas.png) | ![Layered node canvas with one layer hidden, one emphasized, and a selected-edge trace](images/layered-node-canvas-filtered.png) |
+
 ## Enhanced table
 
 The repository browser combines typed columns, client-side sorting/filtering, selection,
@@ -115,12 +125,14 @@ cd lcars-ui
 python examples/widget_capabilities/app.py
 python examples/table_repositories/app.py
 python examples/kitchen_sink/app.py
-python examples/the_web/app.py
+python examples/knowledge_graph/app.py
+python examples/layered_graph/app.py
 ```
 
 The kitchen sink's **Scene** and **Graph** pages contain the managed Three.js scene and
-node canvas. Its **Widgets** page contains the hint, pop-up, upload, microphone, and
-notification demonstrations.
+editable node canvas. The layered-graph example is the focused read-only version-2
+reader. The kitchen sink's **Widgets** page contains the hint, pop-up, upload,
+microphone, and notification demonstrations.
 
 ## Rebuild this gallery
 
@@ -131,9 +143,9 @@ make frontend-bundle
 make docs-screenshots
 ```
 
-The capture uses 1920×1080 Chromium with reduced motion and writes identical images to
-`docs/screenshots/` and `wiki/images/`. Set `LCARS_CHROMIUM_PATH` when Chromium is not at
-`/usr/bin/chromium`; set `PYTHON` to choose another interpreter.
+The capture uses 1920×1080 Chromium for README images and the established 1280×800
+viewport for this Wiki gallery, always with reduced motion. Set `LCARS_CHROMIUM_PATH`
+when Chromium is not at `/usr/bin/chromium`; set `PYTHON` to choose another interpreter.
 
 ---
 

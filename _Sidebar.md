@@ -12,7 +12,7 @@
 
 - [Layouts](Layouts)
 - [Widgets](Widgets)
-- [The Web](The-Web)
+- [Knowledge Graph](Knowledge-Graph)
 - [Actions and State](Actions-and-State)
 - [Recipes](Recipes)
 

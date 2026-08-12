@@ -1,6 +1,6 @@
-# The Web
+# Knowledge-graph instruments
 
-LCARS-WebUI 4.5.0 provides eight native instruments for The Web v0.3 and v0.3.1
+LCARS-WebUI 4.5.0 provides eight native instruments for versioned knowledge-graph
 payloads. Each widget accepts a dictionary in the documented shape or its exported
 Pydantic type:
 
@@ -16,12 +16,12 @@ Run the complete example:
 
 ```bash
 cd lcars-ui
-python examples/the_web/app.py
+python examples/knowledge_graph/app.py
 ```
 
 | Evidence page | Limits page |
 | --- | --- |
-| ![Support environments, frontier, assertion, and anchor instruments](images/the-web-evidence.png) | ![Tri-state, constraint, gap, and commitment instruments](images/the-web-limits.png) |
+| ![Support environments, frontier, assertion, and anchor instruments](images/knowledge-evidence.png) | ![Tri-state, constraint, gap, and commitment instruments](images/knowledge-limits.png) |
 
 Use the example's **Evidence** and **Limits** navigation entries to inspect all eight
 instruments. The screenshots are generated from that running application rather than a
@@ -272,7 +272,7 @@ if chosen:
 
 ```python
 def ui() -> None:
-    lcars.config("The Web", subtitle="Knowledge Support Console", settings_page=False)
+    lcars.config("Knowledge Graph", subtitle="Knowledge Support Console", settings_page=False)
     lcars.nav("Evidence", page="evidence")
     lcars.nav("Limits", page="limits")
 
