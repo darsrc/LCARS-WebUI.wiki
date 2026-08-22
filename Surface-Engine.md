@@ -8,45 +8,49 @@ LCARS widgets live in positioned HTML regions; no screenshot or raster backdrop 
 Choose the adaptive mosaic for ordinary responsive dashboards, `lcars.composition()` for exact
 rows and columns, and `lcars.surface()` when the screen itself is geometric.
 
+A surface does not replace LCARS composition. Rails, elbows, terminals, attached control columns,
+and one dominant operational field should still establish the hierarchy. Radial and irregular
+geometry belongs inside that system; a novelty silhouette with floating widgets is not sufficient.
+
 ## Gallery
 
-These are five complete operational displays, not shape swatches. Each uses a different built-in
-theme and viewport proportion, and every control updates the instrument it belongs to.
+These five operational displays use different viewport proportions while preserving canonical
+TNG-first LCARS grammar. Every control updates the instrument it belongs to.
 
-![Hexagonal tactical sensor tile](images/surface-hex-sensor.png)
+![Planetary seismic activity monitor](images/surface-seismic-monitor.png)
 
-*Hex sensor tile (960×840, TNG) — segmented polygon rails frame a polar scanner. `DEEP SCAN`
-resolves the contacts, range, progress, and scanner geometry.*
+*Seismic monitor (1200×900, TNG) — coupled elbows, an attached event rail, dense numerical
+telemetry, and a dominant waveform field turn the Surface into an operational LCARS console.*
 
-![Ultrawide astrometrics viewport](images/surface-astrometrics.png)
+![Tactical sensor analysis console](images/surface-tactical-sensor.png)
 
-*Astrometrics viewport (1440×560, Nemesis) — an ultrawide clipped shell carries a routed
-trajectory plot, target reticle, readouts, and command rail.*
+*Tactical sensor (960×840, TNG) — a polar scanner sits inside an asymmetric console with an
+attached command rail and a dedicated contact stack. `DEEP SCAN` resolves six contacts.*
 
-![Tall maintenance PADD](images/surface-maintenance-padd.png)
+![Tall EPS distribution PADD](images/surface-eps-distribution-padd.png)
 
-*Maintenance PADD (640×1080, Galaxy) — a tall asymmetric chassis turns connectors and elbows
-into an EPS distribution schematic with live isolation controls.*
+*EPS distribution PADD (640×1080, Galaxy) — control segments, elbows, and live connectors form
+one power-routing composition. `ISOLATE 7A` brings the alternate feed online.*
 
-![Radial engineering rotor](images/surface-engineering-rotor.png)
+![Warp field diagnostic console](images/surface-warp-field-diagnostic.png)
 
-*Engineering rotor (900×900, Outpost) — rotated tooth groups, segmented rings, ticks, a field
-pointer, and embedded diagnostics form a genuinely radial console.*
+*Warp field diagnostic (900×900, Nemesis) — repeated radial geometry remains subordinate to the
+LCARS frame, command rail, and metric hierarchy. `BALANCE FIELD` corrects the phase variance.*
 
-![Horizontal medical lens](images/surface-medical-lens.png)
+![Horizontal neural bioscan console](images/surface-neural-bioscan.png)
 
-*Medical lens (1200×600, Romulan) — paired elliptical paths make the housing and diagnostic
-field; a code-rendered waveform and focus controls fill the interior.*
+*Neural bioscan (1200×600, TNG) — the waveform owns the main field while the ellipse is only a
+local focus reticle. Patient controls and metrics remain attached to the surrounding composition.*
 
 A surface's silhouette is the actual paint boundary, not a rectangle with a shaped decal
 on it: the page background is fully transparent outside the housing geometry. Cut the
-device or embed's viewport to the same shape and only the gear renders — no surrounding
+device or embed's viewport to the same shape and only the authored console renders — no surrounding
 black rectangle.
 
-![Engineering rotor with a transparent viewport background](images/surface-engineering-rotor-viewport.png)
+![EPS distribution PADD with a transparent viewport background](images/surface-eps-distribution-padd-viewport.png)
 
-*Same rotor screen, page background made transparent — this is what a gear-shaped physical
-display or embedded viewport would actually show.*
+*Same PADD, page background made transparent — the clipped corners are the actual paint boundary,
+not a screenshot or rectangular backdrop.*
 
 ## Start with shapes and regions
 
@@ -55,18 +59,17 @@ A surface uses design coordinates. Basic geometry includes `rect`, `rounded_rect
 containers inside a `region()` placed over the geometry.
 
 ```python
-with lcars.page("Hex Sensor Tile", layout="authored", chrome="none"):
+with lcars.page("Tactical Sensor", layout="authored", chrome="none"):
     with lcars.surface(design_size=(960, 840), min_width=600, narrow="scale") as surface:
-        surface.polygon(
-            [(240, 40), (720, 40), (920, 420),
-             (720, 800), (240, 800), (40, 420)],
-            color="#000",
-            id="hex-viewport-base",
+        surface.rect(0, 0, 960, 840, color="#000", id="tactical-viewport-base")
+        surface.elbow(
+            0, 0, 610, 205, 145, 32, "top-left",
+            color="atomic-tangerine", id="tactical-header-elbow",
         )
-        surface.ring(480, 420, 178, 188, 0, 360, color="lilac", id="scan-rim")
-        surface.wedge(480, 420, 0, 174, 332, 350, color="anakiwa", id="scan-sweep")
-        with surface.region("hex-controls", x=350, y=650, w=260, h=90):
-            lcars.button("DEEP SCAN", color="atomic-tangerine", id="hex-deep-scan")
+        surface.ring(500, 430, 205, 215, 0, 360, color="lilac", id="scan-rim")
+        surface.wedge(500, 430, 0, 200, 336, 352, color="anakiwa", id="scan-sweep")
+        with surface.region("commands", x=8, y=228, w=124, h=350):
+            lcars.button("DEEP SCAN", color="atomic-tangerine", id="deep-scan")
 ```
 
 Give multiple surfaces in one manifest distinct IDs. Layers are `geometry`, `content`, `overlay`,
