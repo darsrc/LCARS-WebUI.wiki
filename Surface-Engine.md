@@ -10,34 +10,42 @@ rows and columns, and `lcars.surface()` when the screen itself is geometric.
 
 ## Gallery
 
-![Hexagonal sensor array](images/surface-hexagon.png)
+These are five complete operational displays, not shape swatches. Each uses a different built-in
+theme and viewport proportion, and every control updates the instrument it belongs to.
 
-*Hexagonal array — a polygon housing with a centered widget region.*
+![Hexagonal tactical sensor tile](images/surface-hex-sensor.png)
 
-![Star alert beacon](images/surface-star.png)
+*Hex sensor tile (960×840, TNG) — segmented polygon rails frame a polar scanner. `DEEP SCAN`
+resolves the contacts, range, progress, and scanner geometry.*
 
-*Star beacon — a polygon with a pulsing central effect.*
+![Ultrawide astrometrics viewport](images/surface-astrometrics.png)
 
-![Vase archive](images/surface-vase.png)
+*Astrometrics viewport (1440×560, Nemesis) — an ultrawide clipped shell carries a routed
+trajectory plot, target reticle, readouts, and command rail.*
 
-*Vase archive — a detailed polygon silhouette around a compact readout.*
+![Tall maintenance PADD](images/surface-maintenance-padd.png)
 
-![Gear assembly](images/surface-gear.png)
+*Maintenance PADD (640×1080, Galaxy) — a tall asymmetric chassis turns connectors and elbows
+into an EPS distribution schematic with live isolation controls.*
 
-*Gear assembly — a `repeat_radial` transform group builds the teeth around the hub.*
+![Radial engineering rotor](images/surface-engineering-rotor.png)
 
-![Lens viewport](images/surface-lens.png)
+*Engineering rotor (900×900, Outpost) — rotated tooth groups, segmented rings, ticks, a field
+pointer, and embedded diagnostics form a genuinely radial console.*
 
-*Lens viewport — a filled path uses paired arc commands to form the lens.*
+![Horizontal medical lens](images/surface-medical-lens.png)
+
+*Medical lens (1200×600, Romulan) — paired elliptical paths make the housing and diagnostic
+field; a code-rendered waveform and focus controls fill the interior.*
 
 A surface's silhouette is the actual paint boundary, not a rectangle with a shaped decal
 on it: the page background is fully transparent outside the housing geometry. Cut the
 device or embed's viewport to the same shape and only the gear renders — no surrounding
 black rectangle.
 
-![Gear assembly with a transparent viewport background](images/surface-gear-viewport.png)
+![Engineering rotor with a transparent viewport background](images/surface-engineering-rotor-viewport.png)
 
-*Same gear screen, page background made transparent — this is what a gear-shaped physical
+*Same rotor screen, page background made transparent — this is what a gear-shaped physical
 display or embedded viewport would actually show.*
 
 ## Start with shapes and regions
@@ -47,17 +55,18 @@ A surface uses design coordinates. Basic geometry includes `rect`, `rounded_rect
 containers inside a `region()` placed over the geometry.
 
 ```python
-with lcars.page("Hexagonal Array", layout="authored", chrome="none"):
-    with lcars.surface(design_size=(800, 700), min_width=600, narrow="scale") as surface:
+with lcars.page("Hex Sensor Tile", layout="authored", chrome="none"):
+    with lcars.surface(design_size=(960, 840), min_width=600, narrow="scale") as surface:
         surface.polygon(
-            [(700, 350), (550, 610), (250, 610),
-             (100, 350), (250, 90), (550, 90)],
-            color="mariner",
-            id="hex-housing",
+            [(240, 40), (720, 40), (920, 420),
+             (720, 800), (240, 800), (40, 420)],
+            color="#000",
+            id="hex-viewport-base",
         )
-        with surface.region("hex-content", x=280, y=250, w=240, h=200):
-            lcars.text("SENSOR ARRAY", size="label", align="center")
-            lcars.button("SCAN", color="atomic-tangerine", id="hex-scan")
+        surface.ring(480, 420, 178, 188, 0, 360, color="lilac", id="scan-rim")
+        surface.wedge(480, 420, 0, 174, 332, 350, color="anakiwa", id="scan-sweep")
+        with surface.region("hex-controls", x=350, y=650, w=260, h=90):
+            lcars.button("DEEP SCAN", color="atomic-tangerine", id="hex-deep-scan")
 ```
 
 Give multiple surfaces in one manifest distinct IDs. Layers are `geometry`, `content`, `overlay`,
