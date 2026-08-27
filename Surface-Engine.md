@@ -10,43 +10,14 @@ rows and columns, and `lcars.surface()` when the screen itself is geometric.
 
 ## Gallery
 
-These are five complete operational displays, not shape swatches. Each uses a different built-in
-theme and viewport proportion, and every control updates the instrument it belongs to.
+![Measured Pentharan seismic activity monitor](images/surface-seismic-monitor.png)
 
-![Hexagonal tactical sensor tile](images/surface-hex-sensor.png)
+*A complete 984×750 display built from Surface paths, rectangles, an ellipse, and positioned
+text regions. The checked-in example is `examples/surface_recreation/app.py`.*
 
-*Hex sensor tile (960×840, TNG) — segmented polygon rails frame a polar scanner. `DEEP SCAN`
-resolves the contacts, range, progress, and scanner geometry.*
-
-![Ultrawide astrometrics viewport](images/surface-astrometrics.png)
-
-*Astrometrics viewport (1440×560, Nemesis) — an ultrawide clipped shell carries a routed
-trajectory plot, target reticle, readouts, and command rail.*
-
-![Tall maintenance PADD](images/surface-maintenance-padd.png)
-
-*Maintenance PADD (640×1080, Galaxy) — a tall asymmetric chassis turns connectors and elbows
-into an EPS distribution schematic with live isolation controls.*
-
-![Radial engineering rotor](images/surface-engineering-rotor.png)
-
-*Engineering rotor (900×900, Outpost) — rotated tooth groups, segmented rings, ticks, a field
-pointer, and embedded diagnostics form a genuinely radial console.*
-
-![Horizontal medical lens](images/surface-medical-lens.png)
-
-*Medical lens (1200×600, Romulan) — paired elliptical paths make the housing and diagnostic
-field; a code-rendered waveform and focus controls fill the interior.*
-
-A surface's silhouette is the actual paint boundary, not a rectangle with a shaped decal
-on it: the page background is fully transparent outside the housing geometry. Cut the
-device or embed's viewport to the same shape and only the gear renders — no surrounding
-black rectangle.
-
-![Engineering rotor with a transparent viewport background](images/surface-engineering-rotor-viewport.png)
-
-*Same rotor screen, page background made transparent — this is what a gear-shaped physical
-display or embedded viewport would actually show.*
+The display was measured against reference material, but the browser receives only generated
+manifest geometry and ordinary content. No reference screenshot, raster backdrop, image URL, or
+data URL is served or embedded in the UI.
 
 ## Start with shapes and regions
 
@@ -55,18 +26,12 @@ A surface uses design coordinates. Basic geometry includes `rect`, `rounded_rect
 containers inside a `region()` placed over the geometry.
 
 ```python
-with lcars.page("Hex Sensor Tile", layout="authored", chrome="none"):
-    with lcars.surface(design_size=(960, 840), min_width=600, narrow="scale") as surface:
-        surface.polygon(
-            [(240, 40), (720, 40), (920, 420),
-             (720, 800), (240, 800), (40, 420)],
-            color="#000",
-            id="hex-viewport-base",
-        )
-        surface.ring(480, 420, 178, 188, 0, 360, color="lilac", id="scan-rim")
-        surface.wedge(480, 420, 0, 174, 332, 350, color="anakiwa", id="scan-sweep")
-        with surface.region("hex-controls", x=350, y=650, w=260, h=90):
-            lcars.button("DEEP SCAN", color="atomic-tangerine", id="hex-deep-scan")
+with lcars.page("Pentharan Seismic Monitor", layout="authored", chrome="none"):
+    with lcars.surface(design_size=(984, 750), min_width=720, narrow="scale") as surface:
+        surface.rect(0, 0, 984, 750, color="#000000", id="viewport-base")
+        surface.rect(2, 2, 120, 96, color="#caadb2", id="identity-block")
+        with surface.region("title", x=330, y=2, w=645, h=62):
+            lcars.text("PENTHARA IV SEISMIC ACTIVITY MONITOR", size="h1", align="end")
 ```
 
 Give multiple surfaces in one manifest distinct IDs. Layers are `geometry`, `content`, `overlay`,
